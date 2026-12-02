@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""MechOS Stream Center v14 — fullscreen OBS control surface."""
+"""MechOS Stream Center v14 - fullscreen OBS control surface."""
+# MECHOS_REFERENCE_UI_V2_STREAM_CENTER
 from __future__ import annotations
 import json, subprocess, sys
 from pathlib import Path
@@ -9,25 +10,26 @@ from PyQt6.QtWidgets import (
     QMainWindow, QMessageBox, QPushButton, QPlainTextEdit, QVBoxLayout, QWidget
 )
 
+for _theme_path in (
+    Path(__file__).resolve().parent,
+    Path('/usr/local/share/mechos/ui'),
+    Path(__file__).resolve().parent.parent / 'src/mechos_ui',
+):
+    if _theme_path.is_dir() and str(_theme_path) not in sys.path:
+        sys.path.insert(0, str(_theme_path))
+try:
+    from mechos_theme import reference_qss
+except ImportError:
+    def reference_qss():
+        return ''
+
 CONTROL='/usr/local/bin/mechos-stream-control'
 LOG=Path.home()/'.local/state/mechos/stream-center-v14.log'
 STYLE='''
-QMainWindow,QWidget{background:#020611;color:#f4f7ff}
-QFrame#card{background:#07101e;border:1px solid #294968;border-radius:18px}
-QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #101b34,stop:.55 #12102a,stop:1 #06222a);border:1px solid #594584;border-radius:24px}
-QLabel#brand{font-size:21px;font-weight:900}
-QLabel#title{font-size:32px;font-weight:900}
-QLabel#section{font-size:13px;font-weight:900;color:#64e6ff;letter-spacing:2px}
-QLabel#muted{color:#8fa4bf}
 QLabel#live{color:#ff667d;font-size:18px;font-weight:900}
 QLabel#ready{color:#53e89f;font-size:18px;font-weight:900}
-QPushButton{background:#0c192b;border:1px solid #355371;border-radius:13px;color:#f7f9ff;padding:12px 15px;text-align:left;font-weight:800}
-QPushButton:hover,QPushButton:focus{border:2px solid #6ae5ff;background:#152941}
-QPushButton#primary{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #55308b,stop:1 #16415a);border:2px solid #a67dff}
-QPushButton#danger{background:#2d111c;border:1px solid #9b405e}
-QListWidget,QPlainTextEdit{background:#040b15;border:1px solid #294968;border-radius:13px;color:#dce9f8;padding:10px}
+QFrame#card QLabel#section{letter-spacing:2px}
 QListWidget::item{padding:11px;border-radius:9px}
-QListWidget::item:selected{background:#23365c;color:white}
 '''
 
 def log(msg):
@@ -134,6 +136,10 @@ class StreamCenter(QMainWindow):
         self.output.appendPlainText(f'OBS connected • stream={streaming} • recording={recording} • scene={scene}')
 
 def main():
-    app=QApplication(sys.argv);app.setApplicationName('MechOS Stream Center');app.setStyleSheet('QToolTip{color:#fff;background:#101c2d;border:1px solid #43658a}')
-    w=StreamCenter();w.showFullScreen();return app.exec()
+    app=QApplication(sys.argv)
+    app.setApplicationName('MechOS Stream Center')
+    app.setStyleSheet(reference_qss())
+    w=StreamCenter()
+    w.showFullScreen()
+    return app.exec()
 if __name__=='__main__':raise SystemExit(main())

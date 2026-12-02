@@ -48,6 +48,13 @@ def main() -> int:
         "QPushButton#storeTab:checked",
         "QLabel#statusPill",
     )
+    source_theme = require(
+        ROOT / "src/mechos_ui/mechos_theme.py",
+        "MECHOS_REFERENCE_UI_V2_THEME_SOURCE",
+        "def reference_qss",
+        "/usr/share/mechos/theme/mechos-ui.qss",
+        "reference-v9.qss",
+    )
     owner = require(
         ROOT / "scripts/mechos-final-surface-owner-v8-patch.py",
         "MECHOS_VISUAL_SURFACES_V9_QUICK_ACTIONS_WIRING",
@@ -94,6 +101,7 @@ def main() -> int:
 
     # Syntax-check all actual source/patch components without importing Qt.
     for path in (
+        ROOT / "src/mechos_ui/mechos_theme.py",
         ROOT / "src/mechos_ui/fixed_canvas.py",
         ROOT / "src/mechos_ui/quick_actions_shell.py",
         patch,

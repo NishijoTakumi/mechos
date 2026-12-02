@@ -22,7 +22,7 @@ fail(){ printf '[MechOS Final Surfaces v9] ERROR: %s\n' "$*" >&2; exit 1; }
 for f in "$UPDATE" "$OWNER_PATCH" "$SETTINGS_PATCH" "$VISUAL_PATCH" "$STORE_APPLY" "$STORE_GENERATOR" "$QLINE" "$REBOOT" "$THEME"; do
   [ -f "$f" ] || fail "missing source $f"
 done
-for f in fixed_canvas.py update_shell.py recovery_shell.py quick_actions_shell.py creator_shell.py; do
+for f in mechos_theme.py fixed_canvas.py update_shell.py recovery_shell.py quick_actions_shell.py creator_shell.py; do
   [ -f "$SRC/$f" ] || fail "missing GUI source $SRC/$f"
 done
 PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile "$UPDATE" "$OWNER_PATCH" "$SETTINGS_PATCH" "$VISUAL_PATCH" "$QLINE"
@@ -57,7 +57,7 @@ patch_tree(){
   install -m 0644 "$THEME" "$tree/usr/share/mechos/theme/reference-v5.qss"
 
   # Live-authorized source surfaces.
-  for f in fixed_canvas.py update_shell.py recovery_shell.py; do
+  for f in mechos_theme.py fixed_canvas.py update_shell.py recovery_shell.py; do
     install -m 0644 "$SRC/$f" "$tree/usr/local/share/mechos/ui/$f"
   done
   if [ "$scope" = "installed" ]; then

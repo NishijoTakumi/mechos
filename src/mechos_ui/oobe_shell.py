@@ -4,15 +4,17 @@ from PyQt6.QtCore import QRect, Qt
 from PyQt6.QtGui import QColor, QFont, QPainter, QPen
 from PyQt6.QtWidgets import QComboBox, QLabel, QLineEdit, QPushButton, QStackedWidget, QWidget
 
-from fixed_canvas import BASE_H, BASE_W, FixedCanvas
+from fixed_canvas import BASE_H, BASE_W, CANVAS_QSS, FixedCanvas
 
 
 class OOBEPage(QWidget):
+    # MECHOS_REFERENCE_UI_V2_OOBE_PAGE
     BASE_W=1540
     BASE_H=700
     def __init__(self,parent=None):
         super().__init__(parent); self.rects={}; self.fonts={}
-        self.setStyleSheet('''QWidget{background:#07101b;color:#eef5ff} QLabel[role="muted"]{color:#9aabc1} QLabel[role="section"]{color:#62d8ff} QLineEdit,QComboBox{background:#0d1727;border:1px solid #36516f;border-radius:12px;padding:10px;color:#eef5ff} QLineEdit:focus,QComboBox:focus{border:3px solid #a88cff}''')
+        self.setObjectName('oobePage')
+        self.setStyleSheet(CANVAS_QSS+'''QWidget#oobePage{background:#07101b;color:#eef5ff} QLabel[role="muted"]{color:#91a5c1} QLabel[role="section"]{color:#5ee7ff} QLineEdit,QComboBox{background:#0d1727;border:1px solid #355176;border-radius:12px;padding:10px;color:#eef5ff} QLineEdit:focus,QComboBox:focus{border:3px solid #b96cff}''')
     def reg(self,w,r,size=None): w.setParent(self); self.rects[w]=r; size is not None and self.fonts.__setitem__(w,size); return w
     def label(self,text,r,size=14,bold=False,role='normal'):
         q=self.reg(QLabel(text),r,size); q.setWordWrap(True); q.setProperty('role',role); f=QFont('Sans Serif',size); f.setBold(bold); q.setFont(f); return q

@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 """MechOS Quick Actions responsive overlay — Hotfix 14 visual authority."""
+from fixed_canvas import (
+    CANVAS_QSS,
+    COLOR_BACKGROUND,
+    COLOR_BORDER,
+    COLOR_BORDER_DEEP,
+    COLOR_CARD_DEEP,
+    COLOR_SECTION,
+    COLOR_TEXT,
+)
 from PyQt6.QtCore import QRect, Qt
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
 from PyQt6.QtWidgets import QLabel, QPushButton, QWidget
@@ -8,6 +17,7 @@ from PyQt6.QtWidgets import QLabel, QPushButton, QWidget
 class QuickActionsShell(QWidget):
     # MECHOS_QUICK_ACTIONS_VISUAL_V14
     # MECHOS_QUICK_ACTIONS_VISUAL_V9 - compatibility marker for prior visual gates.
+    # MECHOS_REFERENCE_UI_V2_QUICK_ACTIONS
     BASE_W = 700
     BASE_H = 1080
 
@@ -19,16 +29,11 @@ class QuickActionsShell(QWidget):
         self.font_sizes = {}
         self.setObjectName('mechosQuickActions')
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
-        self.setStyleSheet('''
-QWidget#mechosQuickActions{background:#020611;color:#f4f7ff}
-QLabel[role="muted"]{color:#8fa4c0}
-QLabel[role="section"]{color:#65e8ff;letter-spacing:2px}
-QLabel[role="accent"]{color:#c08cff}
-QPushButton{color:#f7f9ff;text-align:left;padding:9px 13px;border-radius:13px;background:#0b1628;border:1px solid #2b4568;font-weight:750}
-QPushButton:hover,QPushButton:focus{border:2px solid #73dcff;background:#142640}
-QPushButton[role="primary"]{border:2px solid #a275ff;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4a287e,stop:1 #123552)}
-QPushButton[role="primary"]:hover,QPushButton[role="primary"]:focus{border:3px solid #d2b0ff}
-QPushButton[role="danger"]{border:1px solid #93415b;background:#2b121d}
+        self.setStyleSheet(CANVAS_QSS + f'''
+QWidget#mechosQuickActions{{background:{COLOR_BACKGROUND};color:{COLOR_TEXT}}}
+QLabel[role="section"]{{color:{COLOR_SECTION}}}
+QPushButton{{padding:9px 13px;border-radius:13px}}
+QPushButton[role="action"],QPushButton[role="primary"],QPushButton[role="danger"]{{border-radius:13px}}
 ''')
         self.build()
 
@@ -116,17 +121,17 @@ QPushButton[role="danger"]{border:1px solid #93415b;background:#2b121d}
                 f=w.font(); f.setPointSize(max(7,int(round(base*s)))); w.setFont(f)
         super().resizeEvent(event)
 
-    def _card(self,p,r,fill='#07101e',border='#284766'):
+    def _card(self,p,r,fill=COLOR_CARD_DEEP,border=COLOR_BORDER_DEEP):
         rr=self.scaled(r); s=self.scale_factor()
         p.setBrush(QColor(fill)); p.setPen(QPen(QColor(border),max(1,int(s))))
         p.drawRoundedRect(rr,int(17*s),int(17*s))
 
     def paintEvent(self,event):
         p=QPainter(self); p.setRenderHint(QPainter.RenderHint.Antialiasing,True)
-        p.fillRect(self.rect(),QColor('#020611'))
+        p.fillRect(self.rect(),QColor(COLOR_BACKGROUND))
         rr=self.scaled(QRect(10,8,680,1064)); s=self.scale_factor()
         grad=QLinearGradient(rr.topLeft(),rr.bottomRight()); grad.setColorAt(0,QColor('#06101e')); grad.setColorAt(1,QColor('#030712'))
-        p.setBrush(grad); p.setPen(QPen(QColor('#304a6c'),max(1,int(s))))
+        p.setBrush(grad); p.setPen(QPen(QColor(COLOR_BORDER),max(1,int(s))))
         p.drawRoundedRect(rr,int(22*s),int(22*s))
         for rect in (
             QRect(28,88,644,176), QRect(28,274,644,170), QRect(28,454,644,166),

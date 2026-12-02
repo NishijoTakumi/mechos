@@ -14,6 +14,57 @@ from PyQt6.QtWidgets import QLabel, QPushButton, QStyle, QWidget
 BASE_W = 1920
 BASE_H = 1080
 
+# MECHOS_REFERENCE_UI_V2_CANVAS_TOKENS
+# Shared palette for every source-owned system surface. Layout-driven windows
+# use the same values through mechos_theme.py and the runtime mechos-ui.qss.
+COLOR_BACKGROUND = '#020611'
+COLOR_TEXT = '#f4f7ff'
+COLOR_MUTED = '#91a5c1'
+COLOR_ACCENT = '#b96cff'
+COLOR_SECTION = '#5ee7ff'
+COLOR_CARD = '#0d1a2d'
+COLOR_CARD_DEEP = '#08111e'
+COLOR_BORDER = '#355176'
+COLOR_BORDER_DEEP = '#294566'
+COLOR_FOCUS = '#b96cff'
+COLOR_DANGER = '#8e3852'
+COLOR_DANGER_BACKGROUND = '#28111b'
+COLOR_SUCCESS = '#53e89f'
+
+CANVAS_QSS = f'''
+QWidget#mechosFixedCanvas,QWidget#mechosQuickActions{{background:{COLOR_BACKGROUND};color:{COLOR_TEXT}}}
+QLabel[role="muted"]{{color:{COLOR_MUTED}}}
+QLabel[role="accent"]{{color:{COLOR_ACCENT}}}
+QLabel[role="section"]{{color:{COLOR_SECTION};letter-spacing:2px}}
+QPushButton[role="action"],QPushButton[role="primary"],QPushButton[role="danger"]{{
+ color:{COLOR_TEXT};text-align:left;padding:6px 10px;border-radius:14px;
+ background:{COLOR_CARD};border:1px solid {COLOR_BORDER};font-weight:750
+}}
+QPushButton[role="action"]:hover{{border:2px solid {COLOR_SECTION};background:#182748}}
+QPushButton[role="action"]:focus{{border:2px solid {COLOR_FOCUS};background:#25194d}}
+QPushButton[role="primary"]{{border:2px solid #9a74ef;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4b267e,stop:1 #12314d)}}
+QPushButton[role="primary"]:hover{{border:3px solid #d0a6ff}}
+QPushButton[role="primary"]:focus{{border:3px solid {COLOR_FOCUS};background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #5b2f96,stop:1 #173d5f)}}
+QPushButton[role="danger"]{{border:1px solid {COLOR_DANGER};background:{COLOR_DANGER_BACKGROUND}}}
+QPushButton[role="danger"]:hover,QPushButton[role="danger"]:focus{{border:2px solid #ff8ba7;background:#3a1724}}
+QPushButton:disabled{{color:#61718a;background:#080f1b;border:1px solid #24344d}}
+QLineEdit,QComboBox,QPlainTextEdit,QTextEdit{{
+ background:#050a12;color:#dfeeff;border:1px solid {COLOR_BORDER_DEEP};
+ border-radius:12px;padding:9px;selection-background-color:#5a3d8f
+}}
+QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus,QTextEdit:focus{{border:2px solid {COLOR_FOCUS}}}
+QComboBox::drop-down{{border:0;width:26px}}
+QListWidget{{background:#050a12;border:1px solid {COLOR_BORDER_DEEP};border-radius:12px;outline:0}}
+QListWidget::item{{padding:8px;border-radius:7px}}
+QListWidget::item:selected{{background:#2b1d57;color:#ffffff}}
+QProgressBar{{background:#050a12;border:1px solid {COLOR_BORDER_DEEP};border-radius:14px;text-align:center;color:#dfeeff;font-weight:700;padding:2px}}
+QProgressBar::chunk{{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #2aaeff,stop:.5 #6859ee,stop:1 #b35cff);border-radius:11px}}
+QToolTip{{background:#101a2e;color:#ffffff;border:1px solid {COLOR_FOCUS};padding:6px}}
+QScrollBar:vertical{{width:9px;background:#040812}}
+QScrollBar::handle:vertical{{min-height:30px;background:#435881;border-radius:4px}}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{{height:0}}
+'''
+
 # MECHOS_CREATOR_BUTTON_ICONS_V1
 # This map is source-owned so Update Center installs receive the same icon
 # behavior as hardware ISO builds. App-specific Creator surfaces can replace
@@ -67,20 +118,7 @@ class FixedCanvas(QWidget):
         self._font_sizes = {}
         self.setObjectName('mechosFixedCanvas')
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
-        self.setStyleSheet('''
-QWidget#mechosFixedCanvas{background:#020611;color:#f4f7ff}
-QLabel[role="muted"]{color:#91a5c1}
-QLabel[role="accent"]{color:#b96cff}
-QLabel[role="section"]{color:#5ee7ff;letter-spacing:2px}
-QPushButton[role="action"],QPushButton[role="primary"],QPushButton[role="danger"]{
- color:#f6f8ff;text-align:left;padding:6px 10px;border-radius:14px;
- background:#0d1a2d;border:1px solid #355176;font-weight:750
-}
-QPushButton[role="action"]:hover,QPushButton[role="action"]:focus{border:2px solid #5ee7ff;background:#182748}
-QPushButton[role="primary"]{border:2px solid #9a74ef;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4b267e,stop:1 #12314d)}
-QPushButton[role="primary"]:hover,QPushButton[role="primary"]:focus{border:3px solid #d0a6ff}
-QPushButton[role="danger"]{border:1px solid #8e3852;background:#28111b}
-''')
+        self.setStyleSheet(CANVAS_QSS)
 
     def scale_factor(self):
         if not self.width() or not self.height():

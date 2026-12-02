@@ -32,6 +32,33 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+for _theme_path in (
+    Path(__file__).resolve().parent,
+    Path('/usr/local/share/mechos/ui'),
+    Path(__file__).resolve().parent.parent/'src/mechos_ui',
+):
+    if _theme_path.is_dir() and str(_theme_path) not in sys.path:
+        sys.path.insert(0, str(_theme_path))
+try:
+    from mechos_theme import reference_qss
+except ImportError:
+    def reference_qss():
+        return ''
+
+STORE_QSS = r"""
+QFrame#storeCard, QFrame#launcherCard, QFrame#resultCard {
+  background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #0b1322,stop:1 #070c16);
+  border:1px solid #273659;
+  border-radius:14px;
+}
+QLabel#cardTitle { color:#ffffff; font-size:18px; font-weight:900; }
+QLabel#status { color:#aab8cc; font-weight:800; }
+QLabel#status[ready="true"] { color:#53e89f; }
+QScrollArea { border:0; background:transparent; }
+QScrollArea > QWidget > QWidget { background:transparent; }
+QPushButton:disabled { color:#56657b; background:#090e18; border:1px solid #202b3e; }
+"""
+
 CATALOG = "/usr/local/libexec/mechos-game-catalog-v15"
 BOOTSTRAP = "/usr/local/libexec/mechos-launcher-bootstrap-v35"
 STATE_DIR = Path.home() / ".local/state/mechos"
@@ -253,26 +280,7 @@ class UnifiedStore(QMainWindow):
         self.refresh_status()
 
     def _build(self) -> None:
-        self.setStyleSheet(r"""
-QMainWindow, QWidget#root { background:#050813; color:#eef4ff; }
-QFrame#hero { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0b1222,stop:.55 #181039,stop:1 #07283a); border:1px solid #6d3cff; border-radius:18px; }
-QFrame#storeCard, QFrame#launcherCard, QFrame#resultCard { background:#0b1424; border:1px solid #293d5d; border-radius:14px; }
-QLabel#brand { color:#d8b4fe; font-size:20px; font-weight:900; }
-QLabel#title { color:#ffffff; font-size:32px; font-weight:900; }
-QLabel#section { color:#67e8f9; font-size:13px; font-weight:900; }
-QLabel#cardTitle { color:#ffffff; font-size:18px; font-weight:900; }
-QLabel#muted { color:#9fb0c8; }
-QLabel#status { color:#aab8cc; font-weight:800; }
-QLabel#status[ready="true"] { color:#31e981; }
-QPushButton { background:#101b2e; border:1px solid #334766; border-radius:10px; padding:9px 12px; color:#f8fafc; font-weight:800; }
-QPushButton:hover { border-color:#8b5cf6; background:#15213a; }
-QPushButton:disabled { color:#718096; border-color:#27354a; }
-QPushButton#primary { background:#6d35e8; border-color:#a78bfa; }
-QLineEdit { background:#080f1d; border:1px solid #314766; border-radius:12px; padding:11px 14px; color:white; font-size:15px; }
-QLineEdit:focus { border:2px solid #8b5cf6; }
-QScrollArea { border:0; background:transparent; }
-QScrollArea > QWidget > QWidget { background:transparent; }
-""")
+        self.setStyleSheet(reference_qss() + STORE_QSS)
         root = QWidget()
         root.setObjectName("root")
         self.setCentralWidget(root)
@@ -568,6 +576,7 @@ QScrollArea > QWidget > QWidget { background:transparent; }
 def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("MechOS Unified Store")
+    app.setStyleSheet(reference_qss())
     window = UnifiedStore()
     window.showMaximized()
     log("Unified Store V35 started")

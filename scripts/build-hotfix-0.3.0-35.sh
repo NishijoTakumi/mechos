@@ -18,10 +18,13 @@ tar --warning=no-timestamp --zstd -xpf "$H34" -C "$STAGE"
 mkdir -p \
   "$STAGE/usr/local/bin" \
   "$STAGE/usr/local/libexec" \
+  "$STAGE/usr/local/share/mechos/ui" \
   "$STAGE/usr/share/applications" \
   "$STAGE/usr/lib/systemd/system" \
   "$STAGE/etc/systemd/system/multi-user.target.wants"
 
+install -m0644 "$ROOT/src/mechos_ui/mechos_theme.py" \
+  "$STAGE/usr/local/share/mechos/ui/mechos_theme.py"
 install -m0755 "$ROOT/scripts/mechos-unified-store-v35.py" \
   "$STAGE/usr/local/bin/mechos-unified-store"
 install -m0755 "$ROOT/scripts/mechos-launcher-bootstrap-v35.sh" \
@@ -68,6 +71,7 @@ ln -sfn /usr/lib/systemd/system/mechos-hotfix-0.3.0-35.service \
 
 python3 -m py_compile \
   "$STAGE/usr/local/bin/mechos-unified-store" \
+  "$STAGE/usr/local/share/mechos/ui/mechos_theme.py" \
   "$STAGE/usr/local/libexec/mechos-hotfix35-store-route-patch" \
   "$STAGE/usr/local/libexec/mechos-mechscope-source-runtime-v33"
 bash -n \
