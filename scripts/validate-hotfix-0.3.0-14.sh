@@ -15,6 +15,7 @@ for f in \
 done
 python3 -m py_compile \
   "$ROOT/src/mechos_ui/stream_center_v14.py" \
+  "$ROOT/src/mechos_ui/mechos_theme.py" \
   "$ROOT/src/mechos_ui/fixed_canvas.py" \
   "$ROOT/src/mechos_ui/quick_actions_shell.py" \
   "$ROOT/src/mechos_ui/recovery_shell.py" \

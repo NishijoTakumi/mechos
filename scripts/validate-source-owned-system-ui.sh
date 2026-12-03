@@ -26,6 +26,7 @@ grep -Fq 'grep -Fq "class $cls(" "$libexec_v5"' "$INTEGRATION" || fail "owner_fi
 grep -Fq 'REAL="$ROOT/usr/local/libexec/mechos-live-setup-v5.py"' "$INSTALLER_FALLBACK" || fail "Live installer fallback real-owner path changed unexpectedly"
 
 python3 -m py_compile \
+  "$UI/mechos_theme.py" \
   "$UI/fixed_canvas.py" \
   "$UI/creator_shell.py" \
   "$UI/performance_shell.py" \

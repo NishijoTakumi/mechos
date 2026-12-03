@@ -30,6 +30,18 @@ Reference token file:
 
 `/usr/share/mechos/theme/reference-ui-v2.conf`
 
+Source theme modules:
+
+- `src/mechos_ui/fixed_canvas.py` owns the 1920x1080 authored-canvas palette,
+  button roles and panel primitives used by the system surfaces.
+- `src/mechos_ui/mechos_theme.py` owns the palette and stylesheet loader used by
+  layout-driven windows such as Stream Center and System Tools.
+
+`mechos_theme.reference_qss()` reads the runtime theme first, then the bundled
+`reference-v9.qss`. A local application stylesheet must not replace the shared
+theme; it may only add selectors for surface-specific status labels or
+decoration.
+
 ## Required product surfaces
 
 The following MechOS-owned interfaces must use this visual system:

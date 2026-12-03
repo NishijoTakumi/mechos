@@ -27,10 +27,8 @@ class RecoveryShell(FixedCanvas):
         self.label('Choose the installed root and EFI partition that MechOS should inspect.',QRect(918,146,900,38),12,False,'muted')
         self.label('Installed System',QRect(918,196,280,32),11,True,'muted')
         self.root_combo=self.reg(QComboBox(),QRect(918,232,900,58)); self.root_combo.setPlaceholderText('No installed system selected — run Rescan Systems')
-        self.root_combo.setStyleSheet('QComboBox{background:#091524;color:#eef5ff;border:1px solid #42658e;border-radius:13px;padding:11px} QComboBox:hover{border:2px solid #6ce8ff}')
         self.label('EFI Partition',QRect(918,310,280,32),11,True,'muted')
         self.esp_combo=self.reg(QComboBox(),QRect(918,346,900,58)); self.esp_combo.setPlaceholderText('No EFI partition selected')
-        self.esp_combo.setStyleSheet('QComboBox{background:#091524;color:#eef5ff;border:1px solid #42658e;border-radius:13px;padding:11px} QComboBox:hover{border:2px solid #a77cff}')
         self.label('✓  Selection stays visible before repair     ✓  Logs are preserved     ✓  Reinstall keeps confirmation screens',QRect(918,420,900,42),11,False,'muted')
 
         self.label('RECOVERY ACTIONS',QRect(72,520,380,34),13,True,'section')
@@ -49,7 +47,7 @@ class RecoveryShell(FixedCanvas):
         self.label('DIAGNOSTIC CONSOLE',QRect(72,802,420,34),13,True,'section')
         self.label('LIVE RECOVERY OUTPUT',QRect(1455,802,350,34),10,True,'muted')
         self.output=self.reg(QPlainTextEdit(),QRect(72,844,1746,158)); self.output.setReadOnly(True); self.output.setPlaceholderText('Run a scan or recovery action to see detailed output here.')
-        self.output.setStyleSheet('QPlainTextEdit{background:#030812;color:#c7daf0;border:1px solid #315578;border-radius:15px;padding:14px;font-family:Monospace;selection-background-color:#5a3d8f}')
+        self.output.setStyleSheet('QPlainTextEdit{color:#c7daf0;font-family:Monospace}')
         self.label('SAFETY: Boot Repair never repartitions or formats disks. Rollback appears only when MechOS recorded a compatible snapshot.',QRect(72,1010,1746,38),11,False,'muted')
     def paint_background(self,p):
         self.panel(p,QRect(46,92,786,392),'#07101d','#5a3f88',24,2)

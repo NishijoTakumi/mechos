@@ -1,14 +1,34 @@
 #!/usr/bin/env python3
 # MECHOS_031_CONTROL_SUITE_V1
+# MECHOS_REFERENCE_UI_V2_SYSTEM_TOOLS
 from __future__ import annotations
 import json, os, shutil, subprocess, sys, time, webbrowser
 from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+    QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
     QPushButton, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
 )
+
+for _theme_path in (
+    Path(__file__).resolve().parent,
+    Path('/usr/local/share/mechos/ui'),
+    Path(__file__).resolve().parent.parent/'src/mechos_ui',
+):
+    if _theme_path.is_dir() and str(_theme_path) not in sys.path:
+        sys.path.insert(0, str(_theme_path))
+try:
+    from mechos_theme import reference_qss
+except ImportError:
+    def reference_qss():
+        return ''
+
+SYSTEM_TOOLS_QSS='''
+QLabel#surfaceHeader{color:#b96cff;font-size:21px;font-weight:900;letter-spacing:2px}
+QPlainTextEdit{font-family:Monospace;font-size:12px}
+QFrame#header{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #070b15,stop:1 #0c0a1a)}
+'''
 
 STATE = Path.home()/".local/state/mechos"
 CONFIG = Path.home()/".config/mechos"
@@ -123,16 +143,52 @@ def bridge_status():
 
 class Window(QMainWindow):
     def __init__(self,title,body="",buttons=None,check=None):
-        super().__init__(); self.setWindowTitle(title); self.resize(920,650)
-        root=QWidget(); lay=QVBoxLayout(root)
-        h=QLabel(title); h.setStyleSheet("font-size: 24px; font-weight: 700;"); lay.addWidget(h)
-        self.text=QPlainTextEdit(); self.text.setReadOnly(True); self.text.setPlainText(body); lay.addWidget(self.text,1)
+        super().__init__()
+        self.setWindowTitle("MechOS - "+title)
+        self.resize(1000,700); self.setMinimumSize(760,520)
+        self.setStyleSheet(reference_qss()+SYSTEM_TOOLS_QSS)
+
+        root=QWidget(); root.setObjectName("systemToolsRoot")
+        root.setStyleSheet("QWidget#systemToolsRoot{background:#070c16}")
+        outer=QVBoxLayout(root); outer.setContentsMargins(22,20,22,20); outer.setSpacing(14)
+
+        header=QFrame(); header.setObjectName("header")
+        hrow=QHBoxLayout(header); hrow.setContentsMargins(18,10,18,10); hrow.setSpacing(14)
+        brand=QLabel("◉  MECHOS"); brand.setObjectName("brand")
+        hrow.addWidget(brand); hrow.addStretch(1)
+        heading=QLabel(title.upper()); heading.setObjectName("surfaceHeader")
+        heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        hrow.addWidget(heading); hrow.addStretch(1)
+        context=QLabel("SYSTEM TOOLS"); context.setObjectName("section")
+        hrow.addWidget(context)
+        outer.addWidget(header)
+
+        card=QFrame(); card.setObjectName("card")
+        content=QVBoxLayout(card); content.setContentsMargins(20,16,20,16); content.setSpacing(10)
+        section=QLabel("LIVE STATUS"); section.setObjectName("section"); content.addWidget(section)
+        self.text=QPlainTextEdit(); self.text.setReadOnly(True); self.text.setPlainText(body)
+        self.text.setPlaceholderText("MechOS system information appears here.")
+        content.addWidget(self.text,1)
         if check:
-            self.chk=QCheckBox(check[0]); self.chk.setChecked(check[1]); lay.addWidget(self.chk)
-        row=QHBoxLayout()
-        for label,fn in buttons or []:
-            b=QPushButton(label); b.clicked.connect(fn); row.addWidget(b)
-        lay.addLayout(row); self.setCentralWidget(root)
+            self.chk=QCheckBox(check[0]); self.chk.setChecked(check[1]); content.addWidget(self.chk)
+        outer.addWidget(card,1)
+
+        self.action_row=QHBoxLayout(); self.action_row.setSpacing(9)
+        for index,(label,fn) in enumerate(buttons or []):
+            b=QPushButton(label); b.setCursor(Qt.CursorShape.PointingHandCursor)
+            if index==0: b.setObjectName("primary")
+            b.clicked.connect(fn); self.action_row.addWidget(b)
+        self.action_row.addStretch(1)
+        outer.addLayout(self.action_row)
+
+        footer=QLabel("MechOS System Tools  |  Esc closes this window"); footer.setObjectName("muted")
+        outer.addWidget(footer)
+        self.setCentralWidget(root)
+
+    def keyPressEvent(self,event):
+        if event.key()==Qt.Key.Key_Escape:
+            self.close(); return
+        super().keyPressEvent(event)
 
 def refresh(win,fn): win.text.setPlainText(fn())
 
@@ -189,9 +245,8 @@ def power():
         rc,out=run(["powerprofilesctl","set",p],5)
         if rc: QMessageBox.warning(w,"Power Profiles",out)
         else: w.text.appendPlainText(f"\nSet platform profile: {p}")
-    row=w.centralWidget().layout().itemAt(w.centralWidget().layout().count()-1).layout()
     for label,p in [("Efficiency","power-saver"),("Balanced","balanced"),("Performance","performance")]:
-        b=QPushButton(label); b.clicked.connect(lambda _=False,x=p:setp(x)); row.addWidget(b)
+        b=QPushButton(label); b.clicked.connect(lambda _=False,x=p:setp(x)); w.action_row.addWidget(b)
     return w
 
 def crashes():
@@ -209,9 +264,8 @@ def bridge():
         if enable: run(["systemctl","--user","enable","--now","mechos-bridge.service"],8)
         else: run(["systemctl","--user","disable","--now","mechos-bridge.service"],8)
         refresh(w,bridge_status)
-    row=w.centralWidget().layout().itemAt(w.centralWidget().layout().count()-1).layout()
     for label,val in [("Enable Bridge",True),("Disable Bridge",False)]:
-        b=QPushButton(label); b.clicked.connect(lambda _=False,x=val:save(x)); row.addWidget(b)
+        b=QPushButton(label); b.clicked.connect(lambda _=False,x=val:save(x)); w.action_row.addWidget(b)
     return w
 
 MODES={"downloads":downloads,"network":network,"browser":browser,"gpu":gpu,"inputs":inputs,
@@ -222,6 +276,7 @@ def main():
     if len(sys.argv)>1 and sys.argv[1] in MODES: mode=sys.argv[1]
     if mode not in MODES: mode="downloads"
     app=QApplication(sys.argv); app.setApplicationName("MechOS 0.3.1")
+    app.setStyleSheet(reference_qss()+SYSTEM_TOOLS_QSS)
     w=MODES[mode](); w.show(); raise SystemExit(app.exec())
 
 if __name__=="__main__": main()

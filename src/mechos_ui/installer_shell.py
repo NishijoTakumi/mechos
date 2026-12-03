@@ -88,7 +88,7 @@ class InstallerShell(FixedCanvas):
         self.current_path = ''
         self.current_model = ''
         self.current_size = ''
-        self.setStyleSheet('''
+        self.setStyleSheet(self.styleSheet() + '''
 QWidget#mechosFixedCanvas{background:#030711;color:#eef5ff}
 QPushButton[role="hotspot"]{background:transparent;border:0;color:transparent;padding:0;margin:0}
 QPushButton[role="hotspot"]:hover{background:rgba(36,141,255,10);border:1px solid rgba(102,220,255,90);border-radius:12px}

@@ -34,7 +34,7 @@ EOF
 chmod 0755 "$STAGE/usr/local/libexec/mechos-update-center-launcher-v14"
 install -m0755 "$STAGE/usr/local/libexec/mechos-update-center-launcher-v14" "$STAGE/usr/local/bin/mechos-update-center"
 
-for f in fixed_canvas.py quick_actions_shell.py recovery_shell.py update_shell.py performance_shell.py; do
+for f in mechos_theme.py fixed_canvas.py quick_actions_shell.py recovery_shell.py update_shell.py performance_shell.py; do
   install -m0644 "$ROOT/src/mechos_ui/$f" "$STAGE/usr/local/share/mechos/ui/$f"
 done
 
@@ -95,6 +95,7 @@ python3 -m py_compile \
   "$STAGE/usr/local/libexec/mechos-update-center-v8-rescue.py" \
   "$STAGE/usr/local/bin/mechos-performance-center" \
   "$STAGE/usr/local/libexec/mechos-hotfix14-runtime-patch" \
+  "$STAGE/usr/local/share/mechos/ui/mechos_theme.py" \
   "$STAGE/usr/local/share/mechos/ui/fixed_canvas.py" \
   "$STAGE/usr/local/share/mechos/ui/quick_actions_shell.py" \
   "$STAGE/usr/local/share/mechos/ui/recovery_shell.py" \

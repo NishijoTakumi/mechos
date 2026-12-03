@@ -12,7 +12,7 @@ install_sources(){
   local tree="$1"
   local dst="$tree/usr/local/share/mechos/ui"
   mkdir -p "$dst"
-  for f in fixed_canvas.py creator_shell.py performance_shell.py update_shell.py recovery_shell.py quick_actions_shell.py installer_shell.py oobe_shell.py; do
+  for f in mechos_theme.py fixed_canvas.py creator_shell.py performance_shell.py update_shell.py recovery_shell.py quick_actions_shell.py installer_shell.py oobe_shell.py; do
     [ -f "$SRC/$f" ] || fail "source UI file missing: $f"
     install -m 0644 "$SRC/$f" "$dst/$f"
   done

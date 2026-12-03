@@ -97,10 +97,6 @@ class UpdateShell(FixedCanvas):
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
         self.progress.setFormat('Ready')
-        self.progress.setStyleSheet('''
-QProgressBar{background:#050a12;border:1px solid #29486b;border-radius:14px;text-align:center;color:#dfeeff;font-weight:700;padding:2px}
-QProgressBar::chunk{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6d4cff,stop:.55 #7f5cff,stop:1 #3edbff);border-radius:11px}
-''')
         self.history_button = self.button(
             'REFRESH HISTORY', 'Reload completed update records',
             QRect(78, 858, 300, 72), self.act('history'), False, False, 12
@@ -108,14 +104,14 @@ QProgressBar::chunk{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #6d4cf
         self.label('RECENT UPDATE HISTORY', QRect(78, 956, 350, 28), 12, True, 'section')
         self.history = self.reg(QPlainTextEdit(), QRect(78, 990, 700, 66), 10)
         self.history.setReadOnly(True)
-        self.history.setStyleSheet('QPlainTextEdit{background:#050a12;border:1px solid #263d5b;border-radius:12px;padding:9px;color:#9fb3d0;font-family:Monospace}')
+        self.history.setStyleSheet('QPlainTextEdit{color:#9fb3d0;font-family:Monospace}')
 
         # Changelog / operation output right
         self.label('RELEASE NOTES + UPDATE OUTPUT', QRect(838, 742, 520, 32), 13, True, 'section')
         self.log = self.reg(QPlainTextEdit(), QRect(838, 786, 1008, 270), 11)
         self.log.setReadOnly(True)
         self.log.setPlaceholderText('Release notes, verification status and installation output appear here.')
-        self.log.setStyleSheet('QPlainTextEdit{background:#050a12;border:1px solid #2b4568;border-radius:16px;padding:14px;color:#c9d9ef;font-family:Monospace}')
+        self.log.setStyleSheet('QPlainTextEdit{color:#c9d9ef;font-family:Monospace}')
 
     def paint_background(self, p):
         # Header divider

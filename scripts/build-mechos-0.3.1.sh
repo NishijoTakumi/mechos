@@ -26,6 +26,8 @@ for i in $(seq -w 1 16); do
   install -m0644 "$src" "$dst"
 done
 
+mkdir -p "$STAGE/usr/local/share/mechos/ui"
+install -m0644 "$ROOT/src/mechos_ui/mechos_theme.py"   "$STAGE/usr/local/share/mechos/ui/mechos_theme.py"
 install -m0755 "$ROOT/scripts/mechos-0.3.1-phase1-apply.sh"   "$STAGE/usr/local/libexec/mechos-0.3.1-phase1-apply"
 install -m0755 "$ROOT/scripts/mechos-031-control-suite.py"   "$STAGE/usr/local/libexec/mechos-031-control-suite"
 install -m0755 "$ROOT/scripts/mechos-bridge-v031.py"   "$STAGE/usr/local/libexec/mechos-bridge-v031"
@@ -143,7 +145,7 @@ p.write_text(text,encoding='utf-8')
 PY
 
 # Static source checks before creating the update.
-python3 -m py_compile   "$STAGE/usr/local/libexec/mechos-031-control-suite"   "$STAGE/usr/local/libexec/mechos-bridge-v031"   "$STAGE/usr/local/bin/mechos-game-run"   "$RUNTIME"
+python3 -m py_compile   "$STAGE/usr/local/share/mechos/ui/mechos_theme.py"   "$STAGE/usr/local/libexec/mechos-031-control-suite"   "$STAGE/usr/local/libexec/mechos-bridge-v031"   "$STAGE/usr/local/bin/mechos-game-run"   "$RUNTIME"
 bash -n "$STAGE/usr/local/libexec/mechos-0.3.1-phase1-apply"
 bash -n "$STAGE/usr/local/bin/mechos-update-helper"
 for f in "$STAGE"/usr/local/bin/mechos-{downloads,network,browser,gpu,inputs,compat,creator,power,crashes,bridge-settings}; do

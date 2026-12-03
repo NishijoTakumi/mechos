@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from fixed_canvas import FixedCanvas
+from fixed_canvas import COLOR_TEXT, FixedCanvas
 from PyQt6.QtCore import QRect
 from PyQt6.QtWidgets import QLabel
 
@@ -31,7 +31,7 @@ class PerformanceShell(FixedCanvas):
         for name,x in names:
             self.label(name,QRect(x,164,190,34),12,True,'muted')
             m=self.reg(MetricLabel('--'),QRect(x,202,190,92),34)
-            m.setStyleSheet('font-weight:900;color:#edf4ff;background:transparent;border:0')
+            m.setStyleSheet(f'font-weight:900;color:{COLOR_TEXT};background:transparent;border:0')
             f=m.font(); f.setPointSize(34); f.setBold(True); m.setFont(f); cards.append(m)
         self.cpu_card,self.ram_card,self.disk_card,self.zram_card=cards
         self.gpu_summary=self.label('Detected GPU',QRect(922,314,600,48),14,True,'accent')

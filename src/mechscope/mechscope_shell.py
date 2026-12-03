@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # MECHOS_MECHSCOPE_RESPONSIVE_UI_V34
+# MECHOS_REFERENCE_UI_V2_MECHSCOPE
 """Reference-authored MechScope 2.0 visual composition.
 
 The approved MechScope reference is 1672x941. This source keeps the authored
@@ -98,18 +99,18 @@ class MechScopeShell(QWidget):
         self.recent_widgets = []
         self.setObjectName('mechscopeReferenceShell')
         self.setStyleSheet('''
-QWidget#mechscopeReferenceShell{background:#020711;color:#f4f7ff}
+QWidget#mechscopeReferenceShell{background:#020611;color:#f4f7ff}
 QLabel[role="normal"]{color:#f4f7ff}
 QLabel[role="brand"]{color:#dce7f7}
 QLabel[role="hero-title"]{color:#eef4ff}
-QLabel[role="hero-copy"]{color:#a9b8cc}
-QLabel[role="muted"]{color:#9aa9bf}
-QLabel[role="blue"]{color:#4b9cff}
-QLabel[role="purple"]{color:#a783ff}
+QLabel[role="hero-copy"]{color:#91a5c1}
+QLabel[role="muted"]{color:#91a5c1}
+QLabel[role="blue"]{color:#5ee7ff}
+QLabel[role="purple"]{color:#b96cff}
 QPushButton[role="hero-blue"]{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #123b77,stop:1 #0e2b59);border:2px solid #2e8bff;border-radius:13px;color:white;text-align:left;padding:10px 18px;font-weight:800}
 QPushButton[role="hero-purple"]{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #34205e,stop:1 #4a216c);border:2px solid #9d58ee;border-radius:13px;color:white;text-align:left;padding:10px 18px;font-weight:800}
 QPushButton[role="hero-teal"]{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #113948,stop:1 #0d2634);border:2px solid #2bbab0;border-radius:13px;color:white;text-align:left;padding:10px 18px;font-weight:800}
-QPushButton[role="action"]{background:#111a29;border:1px solid #2a3b52;border-radius:10px;color:#f4f7ff;text-align:left;padding:0px 46px 0px 14px;font-weight:700}
+QPushButton[role="action"]{background:#0d1a2d;border:1px solid #355176;border-radius:10px;color:#f4f7ff;text-align:left;padding:0px 46px 0px 14px;font-weight:700}
 QPushButton[role="mode"]{background:#0d1727;border:1px solid #33445e;border-radius:12px;color:#f7f9ff;font-weight:800}
 QPushButton[role="mode-blue"]{background:#10284d;border:2px solid #318cff;border-radius:12px;color:white;font-weight:800}
 QPushButton[role="mode-purple"]{background:#281937;border:1px solid #7e3a91;border-radius:12px;color:white;font-weight:800}
@@ -185,9 +186,9 @@ QPushButton:hover,QPushButton:focus{border:3px solid #bba4ff}
         self._button('performance','◔   Performance Center','Optimize. Monitor. Dominate.     ›',QRect(703,265,314,98),'hero-teal',14)
 
         self._label('SYSTEM STATUS', QRect(1093,82,280,30), 12, True, 'blue', wrap=False)
-        self.cpu_gauge = self._reg(Gauge('CPU','#3e85ff'), QRect(1100,119,128,128))
-        self.ram_gauge = self._reg(Gauge('RAM','#9b58f0'), QRect(1236,119,128,128))
-        self.disk_gauge = self._reg(Gauge('DISK','#31bbaa'), QRect(1372,119,128,128))
+        self.cpu_gauge = self._reg(Gauge('CPU','#5ea7ff'), QRect(1100,119,128,128))
+        self.ram_gauge = self._reg(Gauge('RAM','#b96cff'), QRect(1236,119,128,128))
+        self.disk_gauge = self._reg(Gauge('DISK','#d05cff'), QRect(1372,119,128,128))
         self.gpu_status = self._label('▣  GPU detecting', QRect(1104,255,500,27), 11, False, 'muted', wrap=False, elide=True)
         self.temp_label = self._label('♨  Temperature: sensor dependent', QRect(1104,286,500,25), 10, False, 'muted', wrap=False, elide=True)
         self._button('performance','⌁   Run Optimization','Open Performance Center     ›',QRect(1091,329,518,70),'action',12)

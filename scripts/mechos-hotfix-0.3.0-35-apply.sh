@@ -14,14 +14,15 @@ CATALOG=/usr/local/libexec/mechos-game-catalog-v15
 PROVIDER=/usr/local/libexec/mechos-provider-bootstrap-v15
 RUNTIME=/usr/local/libexec/mechos-mechscope-source-runtime-v33
 PATCHER=/usr/local/libexec/mechos-hotfix35-store-route-patch
+THEME=/usr/local/share/mechos/ui/mechos_theme.py
 MARKER=/var/lib/mechos/hotfix-0.3.0-35-applied
 
-for f in "$STORE" "$BOOTSTRAP" "$CATALOG" "$PROVIDER" "$RUNTIME" "$PATCHER"; do
+for f in "$STORE" "$BOOTSTRAP" "$CATALOG" "$PROVIDER" "$RUNTIME" "$PATCHER" "$THEME"; do
   [ -f "$f" ] || fail "required Unified Store component missing: $f"
 done
 
 /usr/bin/python3 "$PATCHER" "$RUNTIME" || fail 'could not make Unified Store the primary MechScope store route'
-/usr/bin/python3 -m py_compile "$STORE" "$RUNTIME" "$CATALOG" "$PATCHER" || fail 'Unified Store Python validation failed'
+/usr/bin/python3 -m py_compile "$STORE" "$RUNTIME" "$CATALOG" "$PATCHER" "$THEME" || fail 'Unified Store Python validation failed'
 bash -n "$BOOTSTRAP" "$PROVIDER" || fail 'launcher installer validation failed'
 
 grep -Fq 'MECHOS_UNIFIED_STORE_V35' "$STORE" || fail 'Unified Store V35 marker missing'
