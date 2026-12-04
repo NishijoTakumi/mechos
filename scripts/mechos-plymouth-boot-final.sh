@@ -36,7 +36,7 @@ python3 - "$ARCHLIVE" <<'PY'
 from pathlib import Path
 import sys,re
 root=Path(sys.argv[1])
-tokens='quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0'
+tokens=('quiet','splash','loglevel=3','rd.systemd.show_status=auto','vt.global_cursor_default=0','plymouth.use-simpledrm')
 changed=[]
 for sub in ('efiboot/loader/entries','syslinux','grub'):
     base=root/sub
@@ -55,10 +55,12 @@ for sub in ('efiboot/loader/entries','syslinux','grub'):
                 stripped.startswith('APPEND ') or
                 re.match(r'linux(?:efi)?\s', stripped, re.I)
             )
-            if is_boot and ('archisobasedir=' in line or 'archisolabel=' in line) and not re.search(r'(^|\s)splash($|\s)', line):
-                nl='\n' if line.endswith('\n') else ''
-                line=line.rstrip('\r\n')+' '+tokens+nl
-                touched=True
+            if is_boot and ('archisobasedir=' in line or 'archisolabel=' in line):
+                missing=[token for token in tokens if not re.search(r'(^|\s)'+re.escape(token)+r'($|\s)', line)]
+                if missing:
+                    nl='\n' if line.endswith('\n') else ''
+                    line=line.rstrip('\r\n')+' '+' '.join(missing)+nl
+                    touched=True
             out.append(line)
         if touched:
             p.write_text(''.join(out),encoding='utf-8')
@@ -116,13 +118,36 @@ if [ -x "$MNT/usr/bin/plymouth-set-default-theme" ]; then
   arch-chroot "$MNT" plymouth-set-default-theme mechos >/dev/null 2>&1 || true
 fi
 
+if [ -f "$MNT/etc/kernel/cmdline" ]; then
+  if ! grep -qw splash "$MNT/etc/kernel/cmdline"; then
+    sed -i '1 s/$/ quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0/' "$MNT/etc/kernel/cmdline"
+  fi
+  if ! grep -Fq 'plymouth.use-simpledrm' "$MNT/etc/kernel/cmdline"; then
+    sed -i '1 s/$/ plymouth.use-simpledrm/' "$MNT/etc/kernel/cmdline"
+  fi
+fi
+if [ -d "$MNT/boot/loader/entries" ]; then
+  for entry in "$MNT"/boot/loader/entries/*.conf; do
+    [ -f "$entry" ] || continue
+    if grep -q '^options ' "$entry" && ! grep '^options ' "$entry" | grep -qw splash; then
+      sed -i '/^options / s/$/ quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0/' "$entry"
+    fi
+    if grep -q '^options ' "$entry" && ! grep '^options ' "$entry" | grep -Fq 'plymouth.use-simpledrm'; then
+      sed -i '/^options / s/$/ plymouth.use-simpledrm/' "$entry"
+    fi
+  done
+fi
+
 if [ -f "$MNT/etc/default/grub" ]; then
   if grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=' "$MNT/etc/default/grub"; then
     if ! grep '^GRUB_CMDLINE_LINUX_DEFAULT=' "$MNT/etc/default/grub" | grep -qw splash; then
       sed -i -E 's|^GRUB_CMDLINE_LINUX_DEFAULT="(.*)"|GRUB_CMDLINE_LINUX_DEFAULT="\1 quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0"|' "$MNT/etc/default/grub"
     fi
+    if ! grep '^GRUB_CMDLINE_LINUX_DEFAULT=' "$MNT/etc/default/grub" | grep -Fq 'plymouth.use-simpledrm'; then
+      sed -i -E 's|^(GRUB_CMDLINE_LINUX_DEFAULT=".*)"$|\1 plymouth.use-simpledrm"|' "$MNT/etc/default/grub"
+    fi
   else
-    echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0"' >> "$MNT/etc/default/grub"
+    echo 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 rd.systemd.show_status=auto vt.global_cursor_default=0 plymouth.use-simpledrm"' >> "$MNT/etc/default/grub"
   fi
 fi
 

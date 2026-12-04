@@ -10,6 +10,7 @@ grep -Fq 'MECHOS_NATIVE_PLYMOUTH_BOOT_V1' "$FINAL" || fail "native Plymouth mark
 grep -Fq 'progress 86 "Generating initramfs"' "$FINAL" || fail "native initramfs insertion anchor missing"
 grep -Fq 'GRUB_CMDLINE_LINUX_DEFAULT' "$FINAL" || fail "GRUB splash option injection missing"
 grep -Fq 'archisobasedir=' "$FINAL" || fail "Live ArchISO boot entry patch missing"
+grep -Fq 'plymouth.use-simpledrm' "$FINAL" || fail "SimpleDRM handoff option missing"
 grep -Fq 'mkinitcpio.conf.d/*.conf' "$FINAL" || fail "mkinitcpio drop-in coverage missing"
 grep -Fq 'mechos-plymouth-boot-final.sh' "$PATCHER" || fail "final Plymouth integration not wired into ISO build"
 

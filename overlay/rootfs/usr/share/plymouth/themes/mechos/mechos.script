@@ -1,29 +1,97 @@
-# MechOS Plymouth theme: cycles through four 16:9 boot screens.
-# Plymouth's script renderer scales via sprite dimensions when supported.
+# MECHOS_BUILD113_VISIBLE_SPLASH_V1
+# MECHOS_PLYMOUTH_BRANDING_V2
+#
+# Four-screen MechOS branding theme for boot, shutdown and reboot.  The
+# artwork is kept on a positive Z layer and re-fitted whenever the display
+# size changes, which is required when AMDGPU takes over from SimpleDRM
+# during boot.  The old theme drew the image once and could leave a black
+# screen after the KMS handoff.
 
-screen1 = Image("screen1.png");
-screen2 = Image("screen2.png");
-screen3 = Image("screen3.png");
-screen4 = Image("screen4.png");
+Window.SetBackgroundTopColor(0.004, 0.008, 0.020);
+Window.SetBackgroundBottomColor(0.004, 0.008, 0.020);
 
-sprite = Sprite(screen1);
-sprite.SetZ(-100);
+images[0] = Image("screen1.png");
+images[1] = Image("screen2.png");
+images[2] = Image("screen3.png");
+images[3] = Image("screen4.png");
 
-fun center(img) {
-    sprite.SetImage(img);
-    sprite.SetX((Window.GetWidth() - img.GetWidth()) / 2);
-    sprite.SetY((Window.GetHeight() - img.GetHeight()) / 2);
-}
+sprite = Sprite();
+sprite.SetZ(10);
 
+current = 0;
+last_w = -1;
+last_h = -1;
+last_phase = 0;
 start_time = Plymouth.GetTime();
 
+mode = Plymouth.GetMode();
+shutdown_text = "";
+if (mode == "shutdown") { shutdown_text = "SHUTTING DOWN MECHOS..."; }
+if (mode == "reboot") { shutdown_text = "RESTARTING MECHOS..."; }
+
+status.image = Image.Text("", 0.84, 0.90, 1.00);
+status.sprite = Sprite(status.image);
+status.sprite.SetZ(40);
+
+fun set_status(text) {
+    status.image = Image.Text(text, 0.84, 0.90, 1.00);
+    status.sprite.SetImage(status.image);
+    status.sprite.SetX((Window.GetWidth() - status.image.GetWidth()) / 2);
+    status.sprite.SetY(Window.GetHeight() - status.image.GetHeight() - 90);
+}
+
+if (shutdown_text != "") {
+    set_status(shutdown_text);
+}
+
+fun fit_image() {
+    w = Window.GetWidth();
+    h = Window.GetHeight();
+    if (w < 1) { return; }
+    if (h < 1) { return; }
+    if (w == last_w) {
+        if (h == last_h) { return; }
+    }
+    last_w = w;
+    last_h = h;
+    img = images[current];
+    iw = img.GetWidth();
+    ih = img.GetHeight();
+    sx = w / iw;
+    sy = h / ih;
+    s = sx;
+    if (sy < sx) { s = sy; }
+    scaled = img.Scale(iw * s, ih * s);
+    sprite.SetImage(scaled);
+    sprite.SetX((w - scaled.GetWidth()) / 2);
+    sprite.SetY((h - scaled.GetHeight()) / 2);
+}
+
+fun advance() {
+    if (current == 0) { current = 1; }
+    else if (current == 1) { current = 2; }
+    else if (current == 2) { current = 3; }
+    else { current = 0; }
+    last_w = -1;
+    last_h = -1;
+}
+
 fun refresh() {
-    t = Plymouth.GetTime() - start_time;
-    phase = Math.Int(t / 1.7);
-    if (phase == 0) center(screen1);
-    else if (phase == 1) center(screen2);
-    else if (phase == 2) center(screen3);
-    else center(screen4);
+    phase = Math.Int((Plymouth.GetTime() - start_time) / 2.0);
+    if (phase != last_phase) {
+        last_phase = phase;
+        advance();
+    }
+    fit_image();
 }
 
 Plymouth.SetRefreshFunction(refresh);
+fit_image();
+
+fun message_callback(text) {
+    status.image = Image.Text(text, 0.84, 0.90, 1.00);
+    status.sprite.SetImage(status.image);
+    status.sprite.SetX((Window.GetWidth() - status.image.GetWidth()) / 2);
+    status.sprite.SetY(28);
+}
+Plymouth.SetMessageFunction(message_callback);

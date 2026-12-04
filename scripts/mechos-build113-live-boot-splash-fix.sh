@@ -68,49 +68,132 @@ write_script(){
   local subtitle="$3"
   cat > "$path" <<EOF
 # MECHOS_BUILD113_VISIBLE_SPLASH_V1
+# MECHOS_REFERENCE_SPLASH_V2
+#
+# The approved artwork is re-fitted whenever Plymouth's window size changes.
+# AMDGPU takes over from SimpleDRM several seconds into boot; without this
+# refresh pass the splash can remain sized and positioned for the early
+# framebuffer and appear blank or off-screen after the handoff.
 Window.SetBackgroundTopColor(0.004, 0.008, 0.020);
 Window.SetBackgroundBottomColor(0.004, 0.008, 0.020);
 
 reference.original = Image("mechos-splash-reference.png");
-screen.w = Window.GetWidth();
-screen.h = Window.GetHeight();
-image.w = reference.original.GetWidth();
-image.h = reference.original.GetHeight();
-scale.x = screen.w / image.w;
-scale.y = screen.h / image.h;
-scale = scale.x;
-if (scale.y < scale.x) {
-    scale = scale.y;
-}
-reference.image = reference.original.Scale(image.w * scale, image.h * scale);
-reference.sprite = Sprite(reference.image);
-reference.sprite.SetX((screen.w - reference.image.GetWidth()) / 2);
-reference.sprite.SetY((screen.h - reference.image.GetHeight()) / 2);
+reference.sprite = Sprite();
 reference.sprite.SetZ(10);
 
-status.image = Image.Text("$title", 0.92, 0.94, 1.00);
+screen.w = -1;
+screen.h = -1;
+
+status.image = Image.Text("", 0.92, 0.94, 1.00);
 status.sprite = Sprite(status.image);
-status.sprite.SetX(Window.GetWidth() / 2 - status.image.GetWidth() / 2);
-status.sprite.SetY(Window.GetHeight() - status.image.GetHeight() - 70);
 status.sprite.SetZ(30);
 
-mode.image = Image.Text("$subtitle", 0.62, 0.72, 0.98);
+mode.image = Image.Text("", 0.62, 0.72, 0.98);
 mode.sprite = Sprite(mode.image);
-mode.sprite.SetX(Window.GetWidth() / 2 - mode.image.GetWidth() / 2);
-mode.sprite.SetY(Window.GetHeight() - mode.image.GetHeight() - 38);
 mode.sprite.SetZ(30);
 
 message.image = Image.Text("", 0.84, 0.90, 1.00);
 message.sprite = Sprite(message.image);
 message.sprite.SetZ(40);
+
+title_text = "$title";
+subtitle_text = "$subtitle";
+
+run_mode = Plymouth.GetMode();
+if (run_mode == "shutdown") {
+    title_text = "SHUTTING DOWN MECHOS...";
+    subtitle_text = "PLEASE WAIT";
+}
+if (run_mode == "reboot") {
+    title_text = "RESTARTING MECHOS...";
+    subtitle_text = "PLEASE WAIT";
+}
+
+fun layout_status() {
+    status.image = Image.Text(title_text, 0.92, 0.94, 1.00);
+    status.sprite.SetImage(status.image);
+    status.sprite.SetX((Window.GetWidth() - status.image.GetWidth()) / 2);
+    status.sprite.SetY(Window.GetHeight() - status.image.GetHeight() - 70);
+    mode.image = Image.Text(subtitle_text, 0.62, 0.72, 0.98);
+    mode.sprite.SetImage(mode.image);
+    mode.sprite.SetX((Window.GetWidth() - mode.image.GetWidth()) / 2);
+    mode.sprite.SetY(Window.GetHeight() - mode.image.GetHeight() - 38);
+}
+
+fun fit_reference() {
+    w = Window.GetWidth();
+    h = Window.GetHeight();
+    if (w < 1) { return; }
+    if (h < 1) { return; }
+    if (w == screen.w) {
+        if (h == screen.h) { return; }
+    }
+    screen.w = w;
+    screen.h = h;
+    image.w = reference.original.GetWidth();
+    image.h = reference.original.GetHeight();
+    scale.x = w / image.w;
+    scale.y = h / image.h;
+    scale = scale.x;
+    if (scale.y < scale.x) { scale = scale.y; }
+    reference.image = reference.original.Scale(image.w * scale, image.h * scale);
+    reference.sprite.SetImage(reference.image);
+    reference.sprite.SetX((w - reference.image.GetWidth()) / 2);
+    reference.sprite.SetY((h - reference.image.GetHeight()) / 2);
+    layout_status();
+}
+
 fun message_callback(text) {
     message.image = Image.Text(text, 0.84, 0.90, 1.00);
     message.sprite.SetImage(message.image);
-    message.sprite.SetX(Window.GetWidth() / 2 - message.image.GetWidth() / 2);
+    message.sprite.SetX((Window.GetWidth() - message.image.GetWidth()) / 2);
     message.sprite.SetY(28);
 }
+
+layout_status();
+fit_reference();
+Plymouth.SetRefreshFunction(fit_reference);
 Plymouth.SetMessageFunction(message_callback);
 EOF
+}
+
+write_shutdown_branding_hold(){
+  local tree="$1"
+  local unit
+  for unit in plymouth-poweroff plymouth-reboot plymouth-halt; do
+    install -d -m 0755 "$tree/etc/systemd/system/$unit.service.d"
+    cat > "$tree/etc/systemd/system/$unit.service.d/10-mechos-branding-hold.conf" <<'EOF'
+[Service]
+ExecStartPost=/usr/bin/sleep 2
+EOF
+    chmod 0644 "$tree/etc/systemd/system/$unit.service.d/10-mechos-branding-hold.conf"
+  done
+}
+
+ensure_simpledrm_cmdline(){
+  local tree="$1"
+  local file entry
+  for file in "$tree/etc/default/grub" "$tree/etc/kernel/cmdline"; do
+    [ -f "$file" ] || continue
+    grep -Fq 'plymouth.use-simpledrm' "$file" && continue
+    case "$file" in
+      */default/grub)
+        sed -i -E 's|^(GRUB_CMDLINE_LINUX_DEFAULT=".*)"$|\1 plymouth.use-simpledrm"|' "$file"
+        ;;
+      *)
+        sed -i '1 s/$/ plymouth.use-simpledrm/' "$file"
+        ;;
+    esac
+  done
+  if [ -d "$tree/boot/loader/entries" ]; then
+    for entry in "$tree"/boot/loader/entries/*.conf; do
+      [ -f "$entry" ] || continue
+      grep -Fq 'plymouth.use-simpledrm' "$entry" && continue
+      if grep -q '^options ' "$entry"; then
+        sed -i '/^options / s/$/ plymouth.use-simpledrm/' "$entry"
+      fi
+    done
+  fi
 }
 
 # Live ISO theme: separate name/config so it can never inherit installed-system
@@ -168,6 +251,14 @@ ShowDelay=0
 DeviceTimeout=8
 EOF
 ln -sfn mechos/mechos.plymouth "$STAGE/usr/share/plymouth/themes/default.plymouth"
+
+# Keep the splash visible for a moment after the shutdown/reboot Plymouth
+# instance starts, and make sure every bootloader path asks Plymouth to use the
+# early SimpleDRM framebuffer instead of waiting for the full AMDGPU driver.
+ensure_simpledrm_cmdline "$ROOT"
+ensure_simpledrm_cmdline "$STAGE"
+write_shutdown_branding_hold "$ROOT"
+write_shutdown_branding_hold "$STAGE"
 
 # Add a second, systemd-user launch path for the Live installer. The XDG file
 # is recreated authoritatively here because earlier install-payload cleanup may
@@ -237,8 +328,12 @@ grep -Fq 'Theme=mechos-live' "$ROOT/etc/plymouth/plymouthd.conf" \
   || fail "Live theme is not mechos-live"
 grep -Fq 'reference.sprite.SetZ(10)' "$LIVE_THEME/mechos-live.script" \
   || fail "Live artwork is not on a visible layer"
+grep -Fq 'Plymouth.SetRefreshFunction(fit_reference)' "$LIVE_THEME/mechos-live.script" \
+  || fail "Live artwork is not re-fitted after the display handoff"
 grep -Fq 'LOADING MECHOS LIVE ENVIRONMENT' "$LIVE_THEME/mechos-live.script" \
   || fail "Live splash identity is missing"
+[ -f "$ROOT/etc/systemd/system/plymouth-poweroff.service.d/10-mechos-branding-hold.conf" ] \
+  || fail "Live shutdown branding hold is missing"
 grep -Fq 'Session=plasma.desktop' "$SDDM" \
   || fail "Live SDDM does not target plasma.desktop"
 grep -Fq 'mechos-live-plymouth-release.service' \
@@ -259,6 +354,14 @@ grep -Fq 'Theme=mechos' "$CHECK/etc/plymouth/plymouthd.conf" \
 grep -Fq 'reference.sprite.SetZ(10)' \
   "$CHECK/usr/share/plymouth/themes/mechos/mechos.script" \
   || fail "installed artwork is not on a visible layer"
+grep -Fq 'Plymouth.SetRefreshFunction(fit_reference)' \
+  "$CHECK/usr/share/plymouth/themes/mechos/mechos.script" \
+  || fail "installed artwork is not re-fitted after the display handoff"
+grep -Fq 'SHUTTING DOWN MECHOS' \
+  "$CHECK/usr/share/plymouth/themes/mechos/mechos.script" \
+  || fail "installed shutdown branding is missing"
+[ -f "$CHECK/etc/systemd/system/plymouth-poweroff.service.d/10-mechos-branding-hold.conf" ] \
+  || fail "installed shutdown branding hold is missing"
 grep -Fq 'STARTING MECHOS' "$CHECK/usr/share/plymouth/themes/mechos/mechos.script" \
   || fail "installed splash identity is missing"
 if grep -Fq 'MECHOS LIVE' "$CHECK/usr/share/plymouth/themes/mechos/mechos.script"; then
